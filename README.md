@@ -1,5 +1,9 @@
 # <img src="docs/logo.png" width="40" align="top" alt=""> ERipGrep : A plugin to search in Eclipse workspace using the amazing [RipGrep](https://github.com/BurntSushi/ripgrep).
 
+<!-- bmc-badge:start -->
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/heliosgillr)
+<!-- bmc-badge:end -->
+
 [![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/RoiSoleil/eripgrep/build.yml)](https://github.com/RoiSoleil/eripgrep/actions/workflows/build.yml)
 [![codecov](https://codecov.io/gh/RoiSoleil/eripgrep/branch/main/graph/badge.svg)](https://codecov.io/gh/RoiSoleil/eripgrep)
 [![GitHub](https://img.shields.io/github/license/RoiSoleil/eripgrep)](LICENSE)
