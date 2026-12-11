@@ -3,6 +3,7 @@ package org.eclipse.eripgrep.utils;
 public class PreferenceConstantes {
 
   public static final String RIPGREP_PATH = "RIPGREP_PATH";
+  public static final String SEARCH_ENGINE = "SEARCH_ENGINE";
   public static final String SEARCH_IN_CLOSED_PROJECT = "SEARCH_IN_CLOSED_PROJECT";
   public static final String THREAD_NUMBER = "THREAD_NUMBER";
   public static final String MAX_MATCHES = "MAX_MATCHES";

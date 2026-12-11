@@ -22,16 +22,31 @@ public final class RipGrep {
    * @return <code>null</code> if RipGrep is not found
    */
   public static String locate(String configuredPath) {
+    return locate(configuredPath, Kind.RIPGREP);
+  }
+
+  public static String locate(String configuredPath, Kind kind) {
+    String path = System.getenv("PATH");
+    String found = locate(configuredPath, kind, path);
+    if (found == null && (configuredPath == null || configuredPath.isBlank())) {
+      found = locate(null, kind, String.join(File.pathSeparator,
+          installDirectories(File.separatorChar == '\\', System::getenv, System.getProperty("user.home"), path)));
+    }
+    return found;
+  }
+
+  static String locate(String configuredPath, Kind kind, String path) {
     if (configuredPath != null && !configuredPath.isBlank()) {
       return Files.isRegularFile(Path.of(configuredPath.trim())) ? configuredPath.trim() : null;
     }
-    String path = System.getenv("PATH");
-    String found = findOnPath(path);
-    if (found == null) {
-      found = findOnPath(String.join(File.pathSeparator, installDirectories(File.separatorChar == '\\', System::getenv,
-          System.getProperty("user.home"), path)));
+    Kind effectiveKind = kind == null ? Kind.AUTO : kind;
+    for (String binary : effectiveKind.binaries()) {
+      String found = findOnPath(path, binary);
+      if (found != null && (effectiveKind != Kind.AUTO || !binary.equals("bgrep") || version(found) != null)) {
+        return found;
+      }
     }
-    return found;
+    return null;
   }
 
   /**
@@ -96,16 +111,21 @@ public final class RipGrep {
   }
 
   static String findOnPath(String path) {
+    return findOnPath(path, "rg");
+  }
+
+  static String findOnPath(String path, String binary) {
     if (path == null) {
       return null;
     }
     boolean windows = File.separatorChar == '\\';
+    String name = windows && !binary.endsWith(".exe") ? binary + ".exe" : binary;
     for (String directory : path.split(File.pathSeparator)) {
       if (directory.isBlank()) {
         continue;
       }
       try {
-        Path candidate = Path.of(directory, windows ? "rg.exe" : "rg");
+        Path candidate = Path.of(directory, name);
         if (Files.isRegularFile(candidate) && (windows || Files.isExecutable(candidate))) {
           return candidate.toString();
         }
@@ -114,6 +134,30 @@ public final class RipGrep {
       }
     }
     return null;
+  }
+
+  public enum Kind {
+
+    AUTO, RIPGREP, BGREP;
+
+    List<String> binaries() {
+      return switch (this) {
+      case AUTO -> List.of("bgrep", "rg");
+      case RIPGREP -> List.of("rg");
+      case BGREP -> List.of("bgrep");
+      };
+    }
+
+    public static Kind from(String value) {
+      if (value == null) {
+        return AUTO;
+      }
+      try {
+        return valueOf(value.trim().toUpperCase(Locale.ROOT));
+      } catch (IllegalArgumentException e) {
+        return AUTO;
+      }
+    }
   }
 
   /**

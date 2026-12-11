@@ -13,6 +13,7 @@ import java.util.function.BooleanSupplier;
 
 import org.eclipse.core.resources.*;
 import org.eclipse.core.runtime.CoreException;
+import org.eclipse.eripgrep.core.RipGrep;
 import org.eclipse.eripgrep.model.*;
 import org.eclipse.eripgrep.ui.model.Folder;
 import org.eclipse.eripgrep.utils.Utils;
@@ -392,11 +393,11 @@ class ERipGrepViewPartTest {
   }
 
   @Test
-  void showsThatRipGrepIsMissing() {
+  void showsThatTheSearchBinaryIsMissing() {
     Utils.getPreferences().put(RIPGREP_PATH, new File("missing-rg").getAbsolutePath());
     try {
       search(request("Greeter"));
-      assertEquals("RipGrep was not found: set its location or install it.", view.getStatusText());
+      assertEquals("The search binary was not found: set its location or install bgrep / RipGrep.", view.getStatusText());
       assertEquals(1, tree().size());
     } finally {
       Utils.getPreferences().remove(RIPGREP_PATH);
@@ -487,12 +488,49 @@ class ERipGrepViewPartTest {
     dialog.open();
     try {
       PreferencePage preferencePage = (PreferencePage) dialog.getSelectedPage();
-      Label version = find(preferencePage.getControl(), Label.class, label -> label.getText().startsWith("ripgrep "));
+      Label version = find(preferencePage.getControl(), Label.class,
+          label -> label.getText().startsWith("ripgrep ") || label.getText().startsWith("bgrep ")
+              || label.getText().equals("The search binary was not found."));
       assertNotNull(version);
+      Combo engine = find(preferencePage.getControl(), Combo.class, combo -> combo.getItemCount() == 3);
+      assertNotNull(engine);
+      String bgrep = RipGrep.locate(null, RipGrep.Kind.BGREP);
+      String ripgrep = RipGrep.locate(null, RipGrep.Kind.RIPGREP);
+      engine.select(2);
+      engine.notifyListeners(SWT.Selection, new Event());
+      if (bgrep != null) {
+        assertTrue(version.getText().startsWith("bgrep "), version.getText());
+      } else {
+        assertEquals("The search binary was not found.", version.getText());
+      }
+      engine.select(1);
+      engine.notifyListeners(SWT.Selection, new Event());
+      if (ripgrep != null) {
+        assertTrue(version.getText().startsWith("ripgrep "), version.getText());
+      } else {
+        assertEquals("The search binary was not found.", version.getText());
+      }
       Text path = find(preferencePage.getControl(), Text.class, text -> "Found automatically if empty".equals(text.getMessage()));
       path.setText(new File("missing-rg").getAbsolutePath());
-      assertEquals("RipGrep is not found.", version.getText());
+      assertEquals("The search binary was not found.", version.getText());
+      path.setText("");
+      Button defaults = find(dialog.getShell(), Button.class, button -> button.getText().contains("Restore"));
+      assertNotNull(defaults);
+      defaults.notifyListeners(SWT.Selection, new Event());
+      if (bgrep != null && RipGrep.version(bgrep) != null) {
+        assertTrue(version.getText().startsWith("bgrep "), version.getText());
+      } else if (ripgrep != null) {
+        assertTrue(version.getText().startsWith("ripgrep "), version.getText());
+      } else {
+        assertEquals("The search binary was not found.", version.getText());
+      }
+      engine.select(1);
+      engine.notifyListeners(SWT.Selection, new Event());
+      assertTrue(preferencePage.performOk());
+      assertEquals(RipGrep.Kind.RIPGREP.name(), Utils.getPreferences().get(SEARCH_ENGINE, null));
     } finally {
+      Utils.getPreferences().remove(SEARCH_ENGINE);
+      Utils.getPreferences().remove(RIPGREP_PATH);
       dialog.close();
     }
   }

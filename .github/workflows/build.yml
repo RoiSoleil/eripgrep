@@ -34,6 +34,12 @@ jobs:
             curl -sfLO https://github.com/BurntSushi/ripgrep/releases/download/15.1.0/ripgrep_15.1.0-1_amd64.deb
             sudo dpkg -i ripgrep_15.1.0-1_amd64.deb
             rg --version
+      -  name: Install bgrep
+         # The tests exercise bgrep when it is installed (Auto prefers it over RipGrep).
+         run: |
+            curl -fsSL https://blood-lang.org/install-bgrep.sh | BGREP_VERSION=0.1.7 sh
+            echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+            "$HOME/.local/bin/bgrep" --version
       -  name: Build
          # The tests of the view run in a workbench: they need a display.
          run: xvfb-run -a mvn -B clean install

@@ -8,7 +8,6 @@ import java.nio.charset.StandardCharsets;
 import org.eclipse.core.resources.*;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IPath;
-import org.eclipse.eripgrep.core.RipGrep;
 import org.eclipse.eripgrep.core.RipGrepSettings;
 import org.eclipse.eripgrep.utils.Utils;
 import org.eclipse.ltk.core.refactoring.*;
@@ -84,10 +83,11 @@ public class TestWorkspace {
   }
 
   /**
-   * The settings of the tests, which are skipped if RipGrep is not installed.
+   * The settings of the tests, which are skipped if neither RipGrep nor bgrep is installed.
    */
   public static RipGrepSettings settings() {
-    assumeTrue(RipGrep.locate(null) != null, "RipGrep is not installed");
-    return Utils.getSettings();
+    RipGrepSettings settings = Utils.getSettings();
+    assumeTrue(settings.ripGrepPath() != null, "Neither RipGrep nor bgrep is installed");
+    return settings;
   }
 }

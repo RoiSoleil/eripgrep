@@ -32,7 +32,7 @@
          point="org.eclipse.ui.commands">
       <command
             defaultHandler="org.eclipse.eripgrep.ui.SearchWithERipGrepHandler"
-            description="Searches the selected text in the workspace with RipGrep, or opens the ERipGrep view"
+            description="Searches the selected text in the workspace with RipGrep or bgrep, or opens the ERipGrep view"
             id="org.eclipse.eripgrep.SearchWithERipGrepCommand"
             name="Search with ERipGrep">
       </command>

@@ -205,6 +205,8 @@ public class ERipGrepViewPart extends ViewPart {
     statusLink.setLayoutData(statusData);
     statusLink.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
       if ("get".equals(e.text)) {
+        Program.launch("https://blood-lang.org/bgrep");
+      } else if ("getrg".equals(e.text)) {
         Program.launch("https://github.com/BurntSushi/ripgrep#installation");
       } else {
         UiUtils.openPreferencePage();
@@ -620,7 +622,7 @@ public class ERipGrepViewPart extends ViewPart {
       refreshResults();
       return;
     }
-    Job job = Job.create("Searching for \"" + request.getText() + "\" with RipGrep ...", monitor -> {
+    Job job = Job.create("Searching for \"" + request.getText() + "\" with the search binary ...", monitor -> {
       Engine.search(request, response, Utils.getSettings(), () -> dirty.set(true), monitor);
       return monitor.isCanceled() ? Status.CANCEL_STATUS : Status.OK_STATUS;
     });
@@ -749,8 +751,9 @@ public class ERipGrepViewPart extends ViewPart {
     Response response = treeViewer != null ? getCurrent() : null;
     if (response == null) {
       return "";
-    } else if (response.isRipGrepMissing()) {
-      return "RipGrep was not found: <a href=\"preferences\">set its location</a> or <a href=\"get\">install it</a>.";
+    } else if (response.isSearchBinaryMissing()) {
+      return "The search binary was not found: <a href=\"preferences\">set its location</a> or install "
+          + "<a href=\"get\">bgrep</a> / <a href=\"getrg\">RipGrep</a>.";
     }
     NumberFormat format = NumberFormat.getIntegerInstance();
     int matchCount = response.getMatchCount();
@@ -965,9 +968,9 @@ public class ERipGrepViewPart extends ViewPart {
       protected void addUserInputPages() {
       }
     };
-    wizard.setDefaultPageTitle("Replace with RipGrep");
+    wizard.setDefaultPageTitle("Replace");
     try {
-      if (new RefactoringWizardOpenOperation(wizard).run(getSite().getShell(), "Replace with RipGrep") == IDialogConstants.OK_ID) {
+      if (new RefactoringWizardOpenOperation(wizard).run(getSite().getShell(), "Replace") == IDialogConstants.OK_ID) {
         searchAgain();
       }
     } catch (InterruptedException e) {

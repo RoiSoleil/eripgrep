@@ -35,7 +35,8 @@ public class Utils {
   }
 
   public static RipGrepSettings getSettings() {
-    return new RipGrepSettings(RipGrep.locate(getString(RIPGREP_PATH)), Math.max(0, getInt(THREAD_NUMBER)),
+    return new RipGrepSettings(RipGrep.locate(getString(RIPGREP_PATH), RipGrep.Kind.from(getString(SEARCH_ENGINE))),
+        Math.max(0, getInt(THREAD_NUMBER)),
         Math.max(0, getInt(MAX_MATCHES)), RipGrepCommand.splitArguments(getString(EXTRA_ARGUMENTS)),
         getBoolean(SEARCH_IN_CLOSED_PROJECT));
   }

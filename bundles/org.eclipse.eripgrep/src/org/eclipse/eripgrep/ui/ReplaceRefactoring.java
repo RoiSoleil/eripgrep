@@ -67,7 +67,7 @@ public class ReplaceRefactoring extends Refactoring {
       return status;
     }
     if (request.isRegularExpression() && !hasReplacements(response)) {
-      status.addFatalError("Replacing a regular expression needs RipGrep 15 or newer.");
+      status.addFatalError("Replacing a regular expression needs RipGrep 15 or newer, or bgrep.");
       return status;
     }
     int outsideWorkspace = 0;
@@ -90,7 +90,7 @@ public class ReplaceRefactoring extends Refactoring {
       status.addWarning(outsideWorkspace + " file(s) are not in an opened project: they are left unchanged.");
     }
     if (modified > 0) {
-      status.addWarning(modified + " match(es) are left unchanged: the file changed since RipGrep read it.");
+      status.addWarning(modified + " match(es) are left unchanged: the file changed since the search binary read it.");
     }
     if (changes.isEmpty()) {
       status.addFatalError("Nothing to replace.");

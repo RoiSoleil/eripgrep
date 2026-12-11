@@ -3,12 +3,14 @@ package org.eclipse.eripgrep;
 import static org.eclipse.eripgrep.utils.PreferenceConstantes.*;
 
 import org.eclipse.core.runtime.preferences.*;
+import org.eclipse.eripgrep.core.RipGrep;
 
 public class PreferenceInitializer extends AbstractPreferenceInitializer {
 
   @Override
   public void initializeDefaultPreferences() {
     IEclipsePreferences preferences = DefaultScope.INSTANCE.getNode(Activator.PLUGIN_ID);
+    preferences.put(SEARCH_ENGINE, RipGrep.Kind.AUTO.name());
     preferences.putBoolean(SEARCH_IN_CLOSED_PROJECT, true);
     preferences.putInt(THREAD_NUMBER, 0);
     preferences.putInt(MAX_MATCHES, 20000);

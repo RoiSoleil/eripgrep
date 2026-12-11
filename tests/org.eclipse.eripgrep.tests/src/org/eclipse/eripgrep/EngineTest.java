@@ -2,6 +2,7 @@ package org.eclipse.eripgrep;
 
 import static org.eclipse.eripgrep.TestWorkspace.*;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -12,6 +13,7 @@ import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.NullProgressMonitor;
+import org.eclipse.eripgrep.core.RipGrep;
 import org.eclipse.eripgrep.core.RipGrepSettings;
 import org.eclipse.eripgrep.core.Span;
 import org.eclipse.eripgrep.model.*;
@@ -96,6 +98,26 @@ class EngineTest {
     assertEquals("src/a", matchingFile.getRelativeDirectory());
     assertEquals(4, matchingFile.getMatchCount());
     assertEquals(project, matchingFile.getSearchProject().getProject());
+  }
+
+  @Test
+  void searchesWithBgrep() {
+    String bgrep = RipGrep.locate(null, RipGrep.Kind.BGREP);
+    assumeTrue(bgrep != null, "bgrep is not installed");
+    RipGrepSettings bgrepSettings = new RipGrepSettings(bgrep, 0, 0, List.of(), true);
+    Response response = search(request("hello"), bgrepSettings);
+    assertEquals(List.of("engine/src/a/Hello.java:1:[Hello]", "engine/src/a/Hello.java:2:[hello, Hello]",
+        "engine/src/a/Hello.java:3:[hello]", "engine/src/b/World.txt:1:[HELLO]"), lines(response));
+    assertTrue(response.getErrors().isEmpty());
+    Request replacing = request("(hell)o");
+    replacing.setRegularExpression(true);
+    replacing.setReplacement("bye$1");
+    Response replaced = search(replacing, bgrepSettings);
+    assertTrue(replaced.getErrors().isEmpty());
+    boolean hasReplacement = replaced.getSearchedProjects().stream()
+        .flatMap(searched -> searched.getMatchingFiles().stream()).flatMap(file -> file.getMatchingLines().stream())
+        .anyMatch(line -> line.getReplacements().contains("byehell"));
+    assertTrue(hasReplacement);
   }
 
   @Test
@@ -264,13 +286,14 @@ class EngineTest {
     // an argument which makes RipGrep write something else than its results
     response = search(request, new RipGrepSettings(settings.ripGrepPath(), 0, 0, List.of("--version"), true));
     assertEquals(0, response.getMatchCount());
-    assertTrue(response.getErrors().get(0).getError().startsWith("ripgrep "));
+    String version = response.getErrors().get(0).getError();
+    assertTrue(version.startsWith("ripgrep ") || version.startsWith("bgrep "), version);
   }
 
   @Test
-  void reportsAMissingRipGrep() {
+  void reportsAMissingSearchBinary() {
     Response response = search(request("hello"), new RipGrepSettings(null, 0, 0, List.of(), true));
-    assertTrue(response.isRipGrepMissing());
+    assertTrue(response.isSearchBinaryMissing());
     assertEquals(1, response.getErrors().size());
     assertEquals(Response.State.DONE, response.getState());
   }
@@ -278,8 +301,8 @@ class EngineTest {
   @Test
   void reportsABinaryWhichCanNotBeRun() {
     Response response = search(request("hello"), new RipGrepSettings(project.getLocation().append("notes.md").toOSString(), 0, 0, List.of(), true));
-    assertFalse(response.isRipGrepMissing());
-    assertTrue(response.getErrors().get(0).getError().startsWith("RipGrep can not be run"));
+    assertFalse(response.isSearchBinaryMissing());
+    assertTrue(response.getErrors().get(0).getError().startsWith("The search binary can not be run"));
   }
 
   @Test

@@ -18,7 +18,7 @@ public class Response {
 
   private volatile State state = State.RUNNING;
   private volatile boolean limitReached;
-  private volatile boolean ripGrepMissing;
+  private volatile boolean searchBinaryMissing;
   private volatile long searchedFiles = -1;
   private volatile long elapsedMillis;
 
@@ -49,12 +49,12 @@ public class Response {
     this.limitReached = limitReached;
   }
 
-  public boolean isRipGrepMissing() {
-    return ripGrepMissing;
+  public boolean isSearchBinaryMissing() {
+    return searchBinaryMissing;
   }
 
-  public void setRipGrepMissing(boolean ripGrepMissing) {
-    this.ripGrepMissing = ripGrepMissing;
+  public void setSearchBinaryMissing(boolean searchBinaryMissing) {
+    this.searchBinaryMissing = searchBinaryMissing;
   }
 
   /**

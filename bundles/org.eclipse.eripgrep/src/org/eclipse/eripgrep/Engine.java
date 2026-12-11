@@ -27,8 +27,9 @@ public class Engine {
     try {
       monitor.beginTask("Searching for \"" + request.getText() + "\"", IProgressMonitor.UNKNOWN);
       if (settings.ripGrepPath() == null) {
-        response.setRipGrepMissing(true);
-        response.getErrors().add(new Error("RipGrep was not found: install it or set its location in the preferences."));
+        response.setSearchBinaryMissing(true);
+        response.getErrors().add(new Error(
+            "The search binary was not found: install RipGrep (rg) or bgrep, or set its location in the preferences."));
         return;
       }
       List<Path> roots = getRoots(request, settings);
@@ -51,7 +52,7 @@ public class Engine {
       process = new ProcessBuilder(command).start();
       process.getOutputStream().close();
     } catch (IOException e) {
-      response.getErrors().add(new Error("RipGrep can not be run: " + e.getMessage()));
+      response.getErrors().add(new Error("The search binary can not be run: " + e.getMessage()));
       return;
     }
     AtomicBoolean finished = new AtomicBoolean();

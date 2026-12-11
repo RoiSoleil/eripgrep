@@ -19,8 +19,9 @@ Without a selection, the same shortcut opens the view, ready to type a search.
   the time of the search.
 - Case sensitive, whole word and regular expression searches, over several lines too.
 - **Replace with a preview**: the matches which are still in the view, or only the selected ones, are replaced
-  after a preview of the changes, and the replacement can be undone. RipGrep computes the replacements: a regular
-  expression uses `$1` or `$name` for its groups (RipGrep 15 or newer; older versions replace plain text only).
+  after a preview of the changes, and the replacement can be undone. RipGrep or bgrep computes the replacements: a
+  regular expression uses `$1` or `$name` for its groups (RipGrep 15 or newer, or bgrep; older RipGrep versions
+  replace plain text only).
 - Filter on the files: `*.java, .xml, !test/` (globs separated by commas, a leading `!` excludes).
 - Scope of the search: the workspace, the selected resources or the project of the editor.
 - **Preview** of the lines around the selected match, beside or below the results.
@@ -32,11 +33,14 @@ Without a selection, the same shortcut opens the view, ready to type a search.
   (green dot).
 - Closed projects are searched too (see the preferences).
 
-RipGrep is found automatically on the `PATH` or, when Eclipse is launched from a desktop shortcut that does not see
-the `PATH` of your shell, in the usual install directories (`~/.cargo/bin`, Homebrew, scoop, winget, Chocolatey, the `usr\bin` of
-Git for Windows...); its
-location, the number of threads, the maximum number of matches and additional
-arguments of RipGrep are in *Window > Preferences > ERipGrep*.
+ERipGrep uses RipGrep (`rg`) or [bgrep](https://blood-lang.org/bgrep) (Blood), a drop-in RipGrep replacement: bgrep
+accepts the flags ERipGrep passes and the same `--json` output, so the same engine code drives either binary. The
+binary is found automatically on the `PATH` or, when Eclipse is launched from a desktop shortcut that does not see
+the `PATH` of your shell, in the usual install directories (`~/.cargo/bin`, `~/.local/bin`, Homebrew, scoop, winget,
+Chocolatey, the `usr\bin` of Git for Windows...). In *Window > Preferences > ERipGrep*, choose the search engine
+(*Auto* prefers bgrep, then RipGrep; or force one of them), or set a binary path to override the choice; the number
+of threads, the maximum number of matches and additional arguments are there too. The additional arguments are passed
+through unchanged, so arguments that only RipGrep understands may not work with bgrep.
 
 # Update Site
 
@@ -47,7 +51,8 @@ https://github.com/RoiSoleil/eripgrep/raw/update-site/latest/
 # Build
 
 Requires JDK 21, Maven 3.9 (the Apache distribution: the Maven packaged by some Linux distributions does not work
-with Tycho) and, for the tests, RipGrep on the `PATH`.
+with Tycho) and, for the tests, RipGrep or bgrep on the `PATH` (the tests also exercise bgrep explicitly when it
+is installed).
 
 ```bash
 mvn clean install   # update site in update-site/org.eclipse.eripgrep/target/repository
