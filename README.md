@@ -50,7 +50,7 @@ https://github.com/RoiSoleil/eripgrep/raw/update-site/latest/
 
 # Build
 
-Requires JDK 21, Maven 3.9 (the Apache distribution: the Maven packaged by some Linux distributions does not work
+Requires JDK 25, Maven 3.9 (the Apache distribution: the Maven packaged by some Linux distributions does not work
 with Tycho) and, for the tests, RipGrep or bgrep on the `PATH` (the tests also exercise bgrep explicitly when it
 is installed).
 
